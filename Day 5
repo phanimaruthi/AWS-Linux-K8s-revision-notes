@@ -1,0 +1,334 @@
+Overview
+
+Today's hands-on practice covered AWS networking, Linux database service troubleshooting, Python unit testing, and package building.
+
+1. AWS – Attach an Elastic IP to an EC2 Instance
+
+Objective
+
+Associate an existing Elastic IP with an EC2 instance using the AWS Management Console.
+
+Resources
+
+Resource
+
+Name
+
+EC2 Instance
+
+devops-ec2
+
+Elastic IP
+
+devops-ec2-eip
+
+Region
+
+us-east-1 (N. Virginia)
+
+Implementation
+
+Selected the AWS region us-east-1.
+
+Opened EC2 → Instances.
+
+Verified that devops-ec2 was running.
+
+Navigated to Network & Security → Elastic IPs.
+
+Selected devops-ec2-eip.
+
+Chose Actions → Associate Elastic IP address.
+
+Selected the EC2 instance and kept its default private IP.
+
+Completed the association.
+
+Verification
+
+Compared the Elastic IP with the Public IPv4 address displayed on the EC2 instance.
+
+Both addresses matched.
+
+Key Learnings
+
+EC2 networking.
+
+Public and private IP addresses.
+
+Elastic IP association.
+
+Static public IPv4 addressing.
+
+2. DevOps – MariaDB Service Troubleshooting
+
+Objective
+
+Troubleshoot a database connectivity issue in the Nautilus application environment.
+
+The MariaDB service was down on the database server.
+
+Environment
+
+Component
+
+Details
+
+Server
+
+stdb01
+
+User
+
+peter
+
+Service
+
+MariaDB
+
+Implementation
+
+Step 1: Connect to the database server
+
+ssh peter@stdb01
+
+Step 2: Check service status
+
+sudo systemctl status mariadb
+
+The service was found in a failed state.
+
+Step 3: Investigate service logs
+
+sudo systemctl status mariadb -l
+sudo journalctl -xeu mariadb.service
+
+The logs indicated a database directory ownership issue.
+
+Step 4: Check directory ownership
+
+ls -ld /var/lib/mysql
+id mysql
+
+The directory was owned by root:mysql instead of mysql:mysql.
+
+Step 5: Correct ownership
+
+sudo chown -R mysql:mysql /var/lib/mysql
+
+Step 6: Start and verify MariaDB
+
+sudo systemctl start mariadb
+sudo systemctl status mariadb
+
+Step 7: Enable service at boot
+
+sudo systemctl enable mariadb
+
+Root Cause
+
+Incorrect ownership of /var/lib/mysql prevented MariaDB from initializing successfully.
+
+Resolution
+
+Corrected the directory ownership to mysql:mysql and successfully started the MariaDB service.
+
+Key Learnings
+
+Linux service management using systemctl.
+
+Troubleshooting using journalctl.
+
+File ownership using chown.
+
+Database service recovery.
+
+Linux service accounts.
+
+3. MLOps – Fraud Detection Unit Testing and Python Packaging
+
+Objective
+
+Validate the fraud-detection module through unit tests and package it as an installable Python wheel.
+
+Project Structure
+
+fraud-detection/
+│
+├── pyproject.toml
+├── src/
+│   └── fraud_detection/
+│       ├── __init__.py
+│       └── predict.py
+│
+├── tests/
+│   └── test_predict.py
+│
+└── dist/
+
+Understanding the Prediction Logic
+
+The predict() function flags a transaction as fraudulent when its first feature value exceeds 100.
+
+def predict(data):
+    return [1 if row[0] > 100 else 0 for row in data]
+
+Amount
+
+Expected Output
+
+Classification
+
+150
+
+1
+
+Fraudulent
+
+80
+
+0
+
+Legitimate
+
+100
+
+0
+
+Legitimate
+
+Step 1: Create Unit Tests
+
+Created tests/test_predict.py:
+
+from fraud_detection import predict
+
+
+def test_fraudulent_transaction():
+    data = [[150.0, 20.0, 30.0]]
+    assert predict(data) == [1]
+
+
+def test_legitimate_transaction():
+    data = [[80.0, 20.0, 30.0]]
+    assert predict(data) == [0]
+
+Step 2: Configure pyproject.toml
+
+Updated the packaging configuration:
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fraud_detection"
+version = "0.1.0"
+description = "Fraud detection model for xFusionCorp Industries"
+requires-python = ">=3.10"
+dependencies = ["scikit-learn", "pandas", "numpy"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+Important Configuration Details
+
+Setting
+
+Purpose
+
+[build-system]
+
+Defines the package build system.
+
+setuptools
+
+Python packaging tool.
+
+wheel
+
+Supports wheel distribution.
+
+name
+
+Distribution name.
+
+version
+
+Package version.
+
+requires-python
+
+Minimum Python version.
+
+dependencies
+
+Runtime dependencies.
+
+where = ["src"]
+
+Discovers packages inside src/.
+
+pythonpath = ["src"]
+
+Allows pytest to import the package.
+
+Step 3: Run Unit Tests
+
+python3 -m pytest -v
+
+Expected result:
+
+tests/test_predict.py::test_fraudulent_transaction PASSED
+tests/test_predict.py::test_legitimate_transaction PASSED
+
+========================= 2 passed =========================
+
+Step 4: Build the Wheel
+
+python3 -m build --wheel
+
+Step 5: Verify the Artifact
+
+ls -lh dist/
+
+Expected filename pattern:
+
+fraud_detection-0.1.0-py3-none-any.whl
+
+Key Learnings
+
+Python unit testing with pytest.
+
+Python project configuration using pyproject.toml.
+
+Setuptools build backend.
+
+Dependency declaration.
+
+Source directory package discovery.
+
+Wheel distribution building.
+
+Today's Learning Outcomes
+
+Area
+
+Concepts Practised
+
+AWS
+
+EC2, Elastic IP, public IPv4
+
+DevOps
+
+Linux service troubleshooting, MariaDB, file ownership
+
+MLOps
+
+pytest, Python packaging, Setuptools, wheel
+
+Today's focus: Hands-on practice with cloud infrastructure, Linux troubleshooting, and Python packaging.
