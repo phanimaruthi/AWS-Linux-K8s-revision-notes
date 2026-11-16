@@ -1,0 +1,506 @@
+# Cloud, DevOps & MLOps – Daily Hands-On Tasks
+
+## 1. AWS – Elastic IP Association
+
+### Objective
+Associate an Elastic IP (EIP) with an EC2 instance to provide it with a static public IPv4 address.
+
+### What is an Elastic IP?
+
+- An Elastic IP is a static public IPv4 address provided by AWS.
+- Unlike an automatically assigned public IP, an EIP remains allocated to your AWS account until you release it.
+- It can be associated with an EC2 instance or network interface.
+- It allows applications to retain the same public IP even when an instance is stopped and started.
+
+### Task Details
+
+- EC2 Instance: `devops-ec2`
+- Elastic IP Name: `devops-ec2-eip`
+- Region: `us-east-1` (N. Virginia)
+
+### Steps to Associate an Elastic IP
+
+1. Open the AWS Management Console.
+2. Navigate to **EC2 → Elastic IP addresses**.
+3. Allocate an Elastic IP address if one is not already available.
+4. Select the Elastic IP.
+5. Choose **Actions → Associate Elastic IP address**.
+6. Select the EC2 instance `devops-ec2`.
+7. Complete the association.
+
+### Verification
+
+Navigate to:
+
+**EC2 → Instances → Select devops-ec2 → Networking**
+
+Verify that the Public IPv4 address matches the allocated Elastic IP.
+
+### Important Points
+
+| Feature | Public IPv4 | Elastic IP |
+|---|---|---|
+| Address type | Automatically assigned | Static |
+| Persistence | Can change after stop/start | Remains allocated |
+| Reassociation | Not generally reusable | Can be reassociated |
+| Billing | Depends on AWS pricing rules | Charges may apply |
+
+**Remember:**
+- Elastic IPs are useful when an application needs a fixed public IP.
+- Release unused Elastic IPs to avoid unnecessary charges.
+- An EIP association does not change the EC2 instance's private IP.
+
+---
+
+## 2. Azure – Public IP Address Creation
+
+### Objective
+Create a Public IP address in Azure to enable communication with Azure resources from external networks.
+
+### What is an Azure Public IP?
+
+An Azure Public IP address allows an Azure resource to communicate with the internet.
+
+It can be associated with resources such as:
+
+- Virtual Machines
+- Network Interfaces
+- Load Balancers
+- Application Gateways
+- NAT Gateways
+
+### Steps to Create a Public IP
+
+1. Sign in to the Azure Portal.
+2. Search for **Public IP addresses**.
+3. Select **Create**.
+4. Select the appropriate Subscription.
+5. Choose an existing Resource Group or create a new one.
+6. Enter the Public IP resource name.
+7. Select the required Region.
+8. Configure the IP settings:
+   - IP Version: IPv4
+   - SKU: Basic or Standard, depending on availability and requirements.
+   - Assignment: Static or Dynamic, depending on supported SKU options.
+9. Review the configuration.
+10. Select **Create**.
+
+### Important Concepts
+
+**Static Public IP**
+- The address remains assigned to the resource until it is released or changed.
+- Useful when a service requires a fixed IP address.
+
+**Dynamic Public IP**
+- The address can change when the IP resource is released or reassigned.
+- Availability depends on the selected SKU and Azure configuration.
+
+**SKU**
+- Standard SKU supports production-oriented networking scenarios and has additional security considerations.
+- Basic SKU has different capabilities and availability.
+
+### Important Points
+
+- A Public IP resource must be associated with a supported Azure resource to provide connectivity.
+- The Public IP and the associated resource must satisfy Azure's regional and SKU compatibility requirements.
+- Creating a Public IP alone does not automatically allow inbound traffic. Network security rules and resource configuration also matter.
+
+---
+
+## 3. DevOps & Linux – File Archiving and SSH
+
+### A. Creating ZIP Archives Using `zip -r`
+
+**Objective:** Compress files and directories into a ZIP archive.
+
+### Command Syntax
+
+```bash
+zip -r archive_name.zip directory_name/
+```
+
+### Example
+
+```bash
+zip -r xfusioncorp_blog.zip /var/www/html/blog
+```
+
+### Explanation
+
+| Component | Description |
+|---|---|
+| `zip` | ZIP archive utility |
+| `-r` | Recursively includes files and subdirectories |
+| `xfusioncorp_blog.zip` | Name of the output archive |
+| `/var/www/html/blog` | Directory to compress |
+
+### Verify the Archive
+
+```bash
+ls -lh xfusioncorp_blog.zip
+unzip -l xfusioncorp_blog.zip
+```
+
+- `ls -lh` displays the archive and its size.
+- `unzip -l` lists the contents without extracting them.
+
+### Extract an Archive
+
+```bash
+unzip xfusioncorp_blog.zip
+```
+
+To extract into a specific directory:
+
+```bash
+unzip xfusioncorp_blog.zip -d /tmp/backup/
+```
+
+**Remember:** The `-r` option is important when archiving directories because it includes their contents recursively.
+
+---
+
+### B. Secure File Transfer Using SCP
+
+**Objective:** Transfer files securely between local and remote Linux systems using SSH.
+
+SCP stands for **Secure Copy Protocol**.
+
+### Command Syntax
+
+Local machine to remote machine:
+
+```bash
+scp source_file username@hostname:/destination/path/
+```
+
+Remote machine to local machine:
+
+```bash
+scp username@hostname:/source/path/file destination/
+```
+
+### Example
+
+```bash
+scp xfusioncorp_blog.zip natasha@ststor01:/archives/
+```
+
+This transfers the ZIP archive to the `/archives/` directory on the remote server.
+
+### Copy a Directory
+
+```bash
+scp -r project/ natasha@ststor01:/archives/
+```
+
+### Important Options
+
+| Option | Purpose |
+|---|---|
+| `-r` | Recursively copy directories |
+| `-P` | Specify SSH port |
+| `-i` | Specify private key file |
+
+Example using a private key:
+
+```bash
+scp -i ~/.ssh/id_rsa file.txt user@hostname:/tmp/
+```
+
+**Remember:** SCP uses SSH for secure communication, so the remote server must be accessible through SSH and the user must have the required permissions.
+
+---
+
+### C. SSH Key Generation Using `ssh-keygen`
+
+**Objective:** Generate an SSH key pair for secure authentication.
+
+SSH uses two keys:
+
+- **Private key:** Kept securely on the client machine.
+- **Public key:** Shared with the remote server.
+
+### Generate an RSA Key Pair
+
+```bash
+ssh-keygen -t rsa -b 4096
+```
+
+### Explanation
+
+| Option | Description |
+|---|---|
+| `ssh-keygen` | SSH key generation utility |
+| `-t rsa` | Specifies RSA algorithm |
+| `-b 4096` | Specifies 4096-bit key length |
+
+By default, the keys are stored in:
+
+```bash
+~/.ssh/id_rsa
+~/.ssh/id_rsa.pub
+```
+
+### View the Public Key
+
+```bash
+cat ~/.ssh/id_rsa.pub
+```
+
+### Important Points
+
+- Never share your private key.
+- The `.pub` file contains the public key.
+- SSH keys provide an alternative to password-based authentication.
+- A passphrase can be used to protect the private key.
+
+---
+
+### D. Passwordless SSH Using `ssh-copy-id`
+
+**Objective:** Configure SSH key-based authentication so that you can connect to another server without entering the account password each time.
+
+### Command Syntax
+
+```bash
+ssh-copy-id username@hostname
+```
+
+### Example
+
+```bash
+ssh-copy-id tony@stapp01
+```
+
+### What Happens Internally?
+
+1. The local machine reads the public key.
+2. It connects to the remote server.
+3. It adds the public key to the remote user's `~/.ssh/authorized_keys` file.
+4. The remote server can now authenticate the client using the corresponding private key.
+
+### Verify Passwordless SSH
+
+```bash
+ssh tony@stapp01
+```
+
+To execute a command remotely:
+
+```bash
+ssh tony@stapp01 hostname
+```
+
+### Important SSH Files
+
+| File | Purpose |
+|---|---|
+| `~/.ssh/id_rsa` | Private key |
+| `~/.ssh/id_rsa.pub` | Public key |
+| `~/.ssh/authorized_keys` | Public keys allowed to authenticate |
+| `~/.ssh/known_hosts` | Previously contacted server identities |
+| `~/.ssh/config` | Optional SSH client configuration |
+
+### SSH Workflow
+
+```text
+Client Machine
+     |
+     | ssh-keygen
+     |
+     |-- Private Key
+     |
+     |-- Public Key
+              |
+              | ssh-copy-id
+              |
+              v
+       Remote Server
+       ~/.ssh/authorized_keys
+              |
+              |
+       SSH Authentication
+              |
+              v
+       Passwordless Login
+```
+
+**Remember:**
+- `ssh-keygen` generates the key pair.
+- `ssh-copy-id` installs the public key on the remote server.
+- `ssh` establishes the connection.
+- Passwordless SSH does not mean passwordless sudo.
+
+---
+
+## 4. MLOps – Pre-commit Configuration
+
+### Objective
+
+Configure pre-commit hooks to automatically check code quality before changes are committed to Git.
+
+### What is Pre-commit?
+
+Pre-commit is a framework that runs configured checks before a Git commit is created.
+
+It helps maintain consistent code quality by detecting common issues automatically.
+
+### Why Use Pre-commit?
+
+Without pre-commit, developers may accidentally commit:
+
+- Incorrect code formatting.
+- Trailing whitespace.
+- Missing newline at the end of files.
+- Invalid YAML files.
+- Linting issues.
+
+Pre-commit automates these checks.
+
+### Step 1: Install Pre-commit
+
+```bash
+pip install pre-commit
+```
+
+Verify installation:
+
+```bash
+pre-commit --version
+```
+
+### Step 2: Create Configuration File
+
+Create a file named:
+
+```text
+.pre-commit-config.yaml
+```
+
+This file defines which hooks should execute before a commit.
+
+### Step 3: Configure Hooks
+
+Example configuration structure:
+
+```yaml
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: <version-tag>
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+
+  - repo: https://github.com/psf/black
+    rev: <version-tag>
+    hooks:
+      - id: black
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: <version-tag>
+    hooks:
+      - id: ruff
+```
+
+Replace `<version-tag>` with a valid release tag for each repository.
+
+### Understanding the Hooks
+
+| Hook | Purpose |
+|---|---|
+| `trailing-whitespace` | Removes unnecessary spaces at the end of lines |
+| `end-of-file-fixer` | Ensures files end with a newline |
+| `check-yaml` | Checks YAML syntax |
+| `black` | Automatically formats Python code |
+| `ruff` | Identifies Python linting issues |
+
+### Step 4: Install Git Hooks
+
+```bash
+pre-commit install
+```
+
+This installs the pre-commit script into the Git repository's hooks directory.
+
+### Step 5: Run All Hooks Manually
+
+```bash
+pre-commit run --all-files
+```
+
+This executes the configured hooks against all files in the repository.
+
+### Step 6: Commit Changes
+
+```bash
+git add .
+git commit -m "Add pre-commit configuration"
+```
+
+During the commit, pre-commit automatically runs the configured checks.
+
+If a hook modifies a file, review the changes, stage them again, and retry the commit.
+
+### Important Commands
+
+| Command | Purpose |
+|---|---|
+| `pre-commit --version` | Check installed version |
+| `pre-commit install` | Install Git pre-commit hooks |
+| `pre-commit run` | Run hooks on staged files |
+| `pre-commit run --all-files` | Run hooks on all repository files |
+| `pre-commit autoupdate` | Update configured hook versions |
+| `pre-commit uninstall` | Remove installed Git hooks |
+
+### Important Concepts
+
+- `.pre-commit-config.yaml` defines the hooks.
+- `pre-commit install` connects pre-commit to Git.
+- `pre-commit run --all-files` checks the entire repository.
+- Hooks may automatically fix issues.
+- A commit is blocked when a hook reports an unresolved failure.
+
+---
+
+## 5. Quick Revision – Commands to Remember
+
+| Task | Command |
+|---|---|
+| Create ZIP archive | `zip -r archive.zip directory/` |
+| List ZIP contents | `unzip -l archive.zip` |
+| Extract ZIP archive | `unzip archive.zip` |
+| Copy file to remote server | `scp file user@host:/path/` |
+| Copy directory to remote server | `scp -r directory user@host:/path/` |
+| Generate SSH key | `ssh-keygen -t rsa -b 4096` |
+| Copy public key to remote host | `ssh-copy-id user@hostname` |
+| Connect to remote server | `ssh user@hostname` |
+| Execute remote command | `ssh user@hostname hostname` |
+| Install pre-commit hooks | `pre-commit install` |
+| Run all pre-commit checks | `pre-commit run --all-files` |
+| Update pre-commit hooks | `pre-commit autoupdate` |
+
+## 6. Skills Practiced
+
+- AWS EC2 networking and Elastic IP management.
+- Azure Public IP configuration.
+- Cloud networking fundamentals.
+- Linux file compression and extraction.
+- Secure file transfer using SCP.
+- SSH key generation and authentication.
+- Passwordless remote server connectivity.
+- Git hooks and pre-commit automation.
+- Python code formatting and linting.
+- YAML validation and code quality checks.
+
+## 7. Key Takeaways
+
+1. AWS Elastic IP provides a static public IPv4 address for supported resources.
+2. Azure Public IP resources enable external network connectivity when correctly associated and configured.
+3. `zip -r` recursively compresses directories and their contents.
+4. SCP transfers files securely between systems using SSH.
+5. SSH key authentication uses a private/public key pair.
+6. `ssh-copy-id` installs the public key on the remote server.
+7. Pre-commit automatically checks code quality before Git commits.
+8. Formatting, linting and validation help maintain consistent code across projects.
