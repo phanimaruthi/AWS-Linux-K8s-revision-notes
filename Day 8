@@ -1,0 +1,257 @@
+# DevOps Task: Apache Service Restoration on Port 8084
+
+## Overview
+
+Successfully diagnosed and resolved an Apache HTTP Server accessibility issue in the Stratos Datacenter environment.
+
+The objective was to restore Apache accessibility on port **8084** from the jump host while maintaining existing security controls.
+
+## Task Objective
+
+- Identify the faulty application server.
+- Investigate why Apache was inaccessible on port `8084`.
+- Check Apache service status.
+- Configure firewall rules to allow incoming traffic on port `8084`.
+- Restore Apache service accessibility.
+- Verify connectivity from the jump host.
+
+## Environment
+
+| Component | Details |
+|---|---|
+| Application Server 1 | `stapp01` |
+| Application Server 2 | `stapp02` |
+| Application Server 3 | `stapp03` |
+| Service | Apache HTTP Server (`httpd`) |
+| Port | `8084` |
+| Source Machine | Jump Host |
+
+## Troubleshooting and Resolution
+
+### 1. Identify the Faulty Application Server
+
+Tested connectivity from the jump host to identify which application server was not responding on port `8084`.
+
+The investigation identified:
+
+```text
+stapp01
+```
+
+as the affected server.
+
+### 2. Check Apache Service Status
+
+Connected to the affected application server and checked the Apache service:
+
+```bash
+sudo systemctl status httpd
+```
+
+The Apache service was not running successfully.
+
+Useful service management commands:
+
+```bash
+sudo systemctl start httpd
+sudo systemctl restart httpd
+sudo systemctl status httpd
+sudo systemctl enable httpd
+```
+
+| Command | Purpose |
+|---|---|
+| `systemctl status httpd` | Check Apache service status |
+| `systemctl start httpd` | Start Apache |
+| `systemctl restart httpd` | Restart Apache |
+| `systemctl stop httpd` | Stop Apache |
+| `systemctl enable httpd` | Enable Apache at system startup |
+
+### 3. Check Apache Listening Port
+
+Used `ss` to check whether Apache was listening on port `8084`.
+
+```bash
+sudo ss -tulnp | grep 8084
+```
+
+This helps identify:
+
+- Whether port `8084` is listening.
+- Which process is using the port.
+- Whether Apache is bound to the expected network interface.
+
+### 4. Configure Firewall Using iptables
+
+Investigated firewall rules and updated iptables to allow incoming TCP traffic on port `8084`.
+
+Command:
+
+```bash
+sudo iptables -I INPUT -p tcp --dport 8084 -j ACCEPT
+```
+
+#### Understanding the Command
+
+| Option | Meaning |
+|---|---|
+| `iptables` | Linux firewall management utility |
+| `-I` | Insert a rule |
+| `INPUT` | Chain handling incoming traffic |
+| `-p tcp` | Match TCP traffic |
+| `--dport 8084` | Match destination port 8084 |
+| `-j ACCEPT` | Allow matching traffic |
+
+#### Verify Firewall Rules
+
+```bash
+sudo iptables -L INPUT -n -v
+```
+
+To display rules with line numbers:
+
+```bash
+sudo iptables -L INPUT -n --line-numbers
+```
+
+**Important concepts:**
+
+- `INPUT`: Controls incoming traffic to the local server.
+- `OUTPUT`: Controls outgoing traffic from the local server.
+- `FORWARD`: Controls traffic routed through the server.
+- `ACCEPT`: Allows matching traffic.
+- `DROP`: Silently discards matching traffic.
+- `REJECT`: Rejects matching traffic.
+
+**Difference between `-I` and `-A`:**
+
+```bash
+iptables -I INPUT ...
+```
+
+Inserts a rule at the beginning of the chain.
+
+```bash
+iptables -A INPUT ...
+```
+
+Appends a rule at the end of the chain.
+
+Note: iptables rules may not survive a reboot unless persistent firewall configuration is enabled.
+
+### 5. Verify Apache Configuration
+
+Apache's configuration should contain the required listening port:
+
+```apache
+Listen 8084
+```
+
+Common configuration location:
+
+```text
+/etc/httpd/conf/httpd.conf
+```
+
+Validate the configuration:
+
+```bash
+sudo httpd -t
+```
+
+Expected output:
+
+```text
+Syntax OK
+```
+
+### 6. Restore Apache Service
+
+After addressing the service and firewall configuration:
+
+```bash
+sudo systemctl start httpd
+```
+
+Check service status:
+
+```bash
+sudo systemctl status httpd
+```
+
+Enable automatic startup:
+
+```bash
+sudo systemctl enable httpd
+```
+
+Verify the listening port:
+
+```bash
+sudo ss -tulnp | grep 8084
+```
+
+### 7. Verify Connectivity from the Jump Host
+
+From the jump host, test the affected application server:
+
+```bash
+curl http://stapp01:8084
+```
+
+To display only HTTP response headers:
+
+```bash
+curl -I http://stapp01:8084
+```
+
+For detailed connection information:
+
+```bash
+curl -v http://stapp01:8084
+```
+
+A successful HTTP response confirms that the server is reachable and responding.
+
+## Quick Revision – Commands
+
+| Task | Command |
+|---|---|
+| Check Apache status | `sudo systemctl status httpd` |
+| Start Apache | `sudo systemctl start httpd` |
+| Restart Apache | `sudo systemctl restart httpd` |
+| Enable Apache at boot | `sudo systemctl enable httpd` |
+| Check listening ports | `sudo ss -tulnp` |
+| Check port 8084 | `sudo ss -tulnp \| grep 8084` |
+| Add firewall rule | `sudo iptables -I INPUT -p tcp --dport 8084 -j ACCEPT` |
+| List firewall rules | `sudo iptables -L INPUT -n -v` |
+| Validate Apache configuration | `sudo httpd -t` |
+| Check service logs | `sudo journalctl -u httpd -n 50 --no-pager` |
+| Check Apache error log | `sudo tail -n 50 /var/log/httpd/error_log` |
+| Test remote connectivity | `curl http://stapp01:8084` |
+
+## Key Takeaways
+
+1. Identify the faulty server before modifying configurations.
+2. Use `systemctl` to manage Linux services.
+3. Use `ss -tulnp` to identify listening ports and associated processes.
+4. Use iptables to manage incoming and outgoing network traffic.
+5. Use `httpd -t` to validate Apache configuration syntax.
+6. Use `journalctl` to investigate service failures.
+7. Use `curl` to verify remote application accessibility.
+8. Avoid disabling firewalls or security mechanisms to resolve connectivity issues.
+
+## Skills Practiced
+
+- Apache HTTP Server administration.
+- Linux service management using systemd.
+- Firewall configuration using iptables.
+- TCP port management.
+- Linux networking troubleshooting.
+- Service monitoring using `ss`.
+- HTTP connectivity testing using curl.
+- Troubleshooting application server accessibility.
+
+## Result
+
+Successfully restored Apache HTTP Server accessibility on port `8084` on `stapp01` and verified connectivity from the jump host.
