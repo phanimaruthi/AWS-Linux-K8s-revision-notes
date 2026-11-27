@@ -1,0 +1,189 @@
+# Linux Basic Commands – 1
+
+## 1. Objective
+
+Learn basic Linux directory management commands, including creating directories, moving directories, and renaming directories using `mkdir` and `mv`.
+
+## 2. Commands Practised
+
+### 2.1 Check the Current Working Directory – `pwd`
+
+Displays the absolute path of the directory you are currently working in.
+
+```bash
+pwd
+```
+
+Example output:
+
+```text
+/home/bob
+```
+
+### 2.2 Create Nested Directories – `mkdir -p`
+
+Creates directories, including parent directories that do not already exist.
+
+```bash
+mkdir -p /home/bob/fish/salmon
+```
+
+If you are already inside `/home/bob`, you can use:
+
+```bash
+mkdir -p fish/salmon
+```
+
+**Important:** The `-p` option creates missing parent directories automatically.
+
+### 2.3 Create Multiple Directories – Brace Expansion
+
+Create multiple directories with a single command:
+
+```bash
+mkdir -p mammals/{elephant,monkey} \
+birds/eagle \
+reptile/{snake,frog} \
+amphibian/salamander
+```
+
+This is a Bash feature called **brace expansion**.
+
+It expands directory names inside `{}` into multiple paths.
+
+### 2.4 Move a Directory – `mv`
+
+Move the `frog` directory from `reptile` into `amphibian`:
+
+```bash
+mv reptile/frog amphibian/
+```
+
+The directory structure becomes:
+
+```text
+/home/bob/
+├── reptile/
+│   └── snake/
+└── amphibian/
+    ├── salamander/
+    └── frog/
+```
+
+**Remember:** `mv` can move directories without using the `-r` option.
+
+### 2.5 Rename a Directory – `mv`
+
+Rename `snake` to `crocodile` inside the same parent directory:
+
+```bash
+mv reptile/snake reptile/crocodile
+```
+
+The source and destination are in the same parent directory, so this renames the directory.
+
+### 2.6 Understand Relative Paths
+
+When working inside `/home/bob`:
+
+| Path | Meaning |
+|---|---|
+| `/home/bob` | Absolute path |
+| `reptile/snake` | Relative path |
+| `~` | Current user's home directory |
+| `.` | Current directory |
+| `..` | Parent directory |
+
+### 2.7 Verify Directories – `ls`
+
+List directory contents:
+
+```bash
+ls
+```
+
+Show detailed information, including hidden entries:
+
+```bash
+ls -la
+```
+
+List a specific directory:
+
+```bash
+ls reptile
+```
+
+## 3. Important Learning: How `mv` Handles Destinations
+
+The destination does not always need to exist.
+
+**Example 1: Destination does not exist**
+
+```bash
+mv reptile/snake crocodile
+```
+
+If executed from `/home/bob`, this moves `snake` to `/home/bob/crocodile` and renames it.
+
+**Example 2: Destination directory exists**
+
+```bash
+mv reptile/snake amphibian/
+```
+
+This moves `snake` inside the existing `amphibian` directory.
+
+**Key rule:**
+- Existing destination directory → move the source inside it.
+- Non-existing destination path → move and/or rename the source to that path.
+
+## 4. Common Mistake and Correction
+
+Incorrect command for renaming `snake` inside `reptile`:
+
+```bash
+mv reptile/snake crocodile
+```
+
+Why was it incorrect?
+
+Because `crocodile` was interpreted as a destination relative to the current working directory, `/home/bob`.
+
+Correct command:
+
+```bash
+mv reptile/snake reptile/crocodile
+```
+
+Always check your current directory using `pwd` before executing relative-path commands.
+
+## 5. Quick Revision
+
+| Command | Purpose |
+|---|---|
+| `pwd` | Display current directory |
+| `mkdir directory` | Create a directory |
+| `mkdir -p a/b` | Create nested directories |
+| `mkdir -p {a,b,c}` | Create multiple directories |
+| `mv source destination` | Move or rename |
+| `ls` | List directory contents |
+| `ls -la` | Show detailed listing |
+| `cd ..` | Move to parent directory |
+| `cd ~` | Return to home directory |
+
+## 6. Key Takeaways
+
+1. `mkdir -p` creates nested directories and missing parent directories.
+2. Brace expansion helps create multiple directories in one command.
+3. `mv` is used for both moving and renaming files and directories.
+4. `mv` does not require a non-existing destination path to be created beforehand.
+5. Relative paths depend on the current working directory.
+6. Always use `pwd` when unsure about your current location.
+
+---
+
+**Practice Environment:** `caleston-lp10`  
+**User:** `bob`  
+**Working Directory:** `/home/bob`  
+**Topic:** Linux Fundamentals – Directory Management
